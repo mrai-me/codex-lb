@@ -1125,12 +1125,20 @@ def normalize_configuration_update_wire_reasoning_efforts_in_payload(
         payload["input"] = normalized_input
 
 
+def _strip_unsupported_reasoning_fields(payload: MutableJsonObject) -> None:
+    reasoning = payload.get("reasoning")
+    if not is_json_mapping(reasoning) or "exclude" not in reasoning:
+        return
+    payload["reasoning"] = {key: value for key, value in reasoning.items() if key != "exclude"}
+
+
 def _strip_unsupported_fields(
     payload: MutableJsonObject,
     *,
     strip_replayed_tool_call_namespaces: bool = True,
 ) -> MutableJsonObject:
     _normalize_openai_compatible_aliases(payload)
+    _strip_unsupported_reasoning_fields(payload)
     _normalize_service_tier_aliases(payload)
     _strip_subscription_prompt_cache_controls(payload)
     _sanitize_interleaved_reasoning_input(payload)

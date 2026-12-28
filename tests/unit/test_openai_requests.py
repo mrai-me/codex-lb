@@ -129,6 +129,24 @@ def test_known_unsupported_upstream_fields_are_stripped():
     assert dumped["custom_field"] == "kept"
 
 
+def test_unsupported_reasoning_exclude_is_stripped_for_upstream():
+    payload = {
+        "model": "gpt-5.1",
+        "instructions": "hi",
+        "input": [],
+        "reasoning": {"effort": "high", "summary": "auto", "exclude": True},
+    }
+    request = ResponsesRequest.model_validate(payload)
+
+    dumped = request.to_payload()
+    assert dumped["reasoning"] == {"effort": "high", "summary": "auto"}
+    assert payload["reasoning"]["exclude"] is True
+
+    compact = ResponsesCompactRequest.model_validate(payload)
+    compact_dumped = compact.to_payload()
+    assert compact_dumped["reasoning"] == {"effort": "high", "summary": "auto"}
+
+
 @given(json_arrays)
 @settings(deadline=None)
 def test_sanitize_input_items_is_idempotent_for_json(input_items):
